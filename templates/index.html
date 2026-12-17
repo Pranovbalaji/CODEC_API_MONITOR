@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Monitor API availability, response times and HTTP errors."
+    >
+
+    <title>API Monitor | Codec Technologies</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <script
+        src="{{ url_for('static', filename='js/dashboard.js') }}"
+        defer
+    ></script>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <header class="topbar">
+
+            <div class="brand">
+                <div class="brand-icon">AP</div>
+
+                <div>
+                    <h1>API Monitor</h1>
+                    <p>Performance & Reliability Dashboard</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    Monitoring system
+                </div>
+
+                <button id="refreshButton" class="secondary-button">
+                    ↻ Refresh
+                </button>
+            </div>
+
+        </header>
+
+
+        <main class="main-content">
+
+            <section class="page-heading">
+                <div>
+                    <p class="eyebrow">OVERVIEW</p>
+                    <h2>API Performance Dashboard</h2>
+                    <p class="subtitle">
+                        Monitor endpoint health and track API performance.
+                    </p>
+                </div>
+
+                <button id="checkAllButton" class="primary-button">
+                    <span>↻</span>
+                    Check all APIs
+                </button>
+            </section>
+
+
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-heading">
+                        Total endpoints
+                        <span class="stat-icon purple">◎</span>
+                    </div>
+
+                    <div class="stat-value" id="totalApis">0</div>
+                    <p class="stat-description">Registered APIs</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-heading">
+                        Overall uptime
+                        <span class="stat-icon green">↗</span>
+                    </div>
+
+                    <div class="stat-value" id="uptime">0%</div>
+                    <p class="stat-description">Based on recorded checks</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-heading">
+                        Average response
+                        <span class="stat-icon blue">◷</span>
+                    </div>
+
+                    <div class="stat-value">
+                        <span id="avgResponse">0</span>
+                        <span class="unit">ms</span>
+                    </div>
+
+                    <p class="stat-description">Response time across checks</p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-heading">
+                        Failed checks
+                        <span class="stat-icon red">!</span>
+                    </div>
+
+                    <div class="stat-value" id="failedChecks">0</div>
+                    <p class="stat-description">Recorded failures</p>
+                </article>
+
+            </section>
+
+
+            <section class="panel chart-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Response Time Analytics</h3>
+                        <p>Recent API response measurements</p>
+                    </div>
+
+                    <span class="chart-unit">Milliseconds (ms)</span>
+                </div>
+
+                <div class="chart-wrapper">
+                    <canvas
+                        id="responseChart"
+                        aria-label="API response time chart"
+                    ></canvas>
+
+                    <div id="chartEmpty" class="chart-empty">
+                        No monitoring data available yet.
+                        Run an API check to generate the graph.
+                    </div>
+                </div>
+
+            </section>
+
+
+            <section class="content-grid">
+
+                <div class="panel endpoint-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Monitored Endpoints</h3>
+                            <p>Manage your registered APIs</p>
+                        </div>
+
+                        <span id="endpointCount" class="count-badge">
+                            0 APIs
+                        </span>
+                    </div>
+
+
+                    <form id="endpointForm" class="endpoint-form">
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label for="endpointName">API name</label>
+
+                                <input
+                                    id="endpointName"
+                                    type="text"
+                                    placeholder="Example API"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-field">
+                                <label for="endpointUrl">API URL</label>
+
+                                <input
+                                    id="endpointUrl"
+                                    type="url"
+                                    placeholder="https://api.example.com"
+                                    maxlength="2048"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-field">
+                                <label for="endpointMethod">Method</label>
+
+                                <select id="endpointMethod">
+                                    <option value="GET">GET</option>
+                                    <option value="HEAD">HEAD</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="expectedStatus">Expected status</label>
+
+                                <input
+                                    id="expectedStatus"
+                                    type="number"
+                                    min="100"
+                                    max="599"
+                                    value="200"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="primary-button add-button">
+                            + Add API endpoint
+                        </button>
+
+                    </form>
+
+
+                    <div id="endpointsList" class="endpoints-list">
+
+                        <div class="empty-state">
+                            No API endpoints registered yet.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <aside class="panel activity-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Recent Activity</h3>
+                            <p>Latest API monitoring checks</p>
+                        </div>
+                    </div>
+
+                    <div id="activityList" class="activity-list">
+
+                        <div class="empty-state">
+                            No monitoring activity yet.
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </section>
+
+
+            <div
+                id="statusMessage"
+                class="status-message"
+                role="status"
+                aria-live="polite"
+            ></div>
+
+            <footer class="footer">
+                <p>
+                    API Performance Monitor · Python · Flask · SQLite
+                </p>
+
+                <p>Codec Technologies Internship Project</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
